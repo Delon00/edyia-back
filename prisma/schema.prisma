@@ -34,6 +34,12 @@ model User {
   created_at         DateTime  @default(now())
   updated_at         DateTime  @updatedAt
   transactions      Transaction[]
+  flashcards        Flashcard[]
+  pdfFiles          PDFFile[]
+  lessons           Lesson[]
+  audioFiles        AudioFile[]
+  studyPlans        StudyPlan[]
+  quizResults       QuizResult[]
 }
 
 enum Role {
@@ -89,6 +95,8 @@ model Course {
   accessLogs AccessLog[] 
   summaries Summary[]
   quizzes   Quiz[]
+  lessons   Lesson[]
+  flashcards Flashcard[]
 }
 
 model AccessLog {
@@ -116,7 +124,17 @@ model Summary {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
-
+model QuizResult {
+  id        String   @id @default(uuid())
+  topic     String
+  score     Int
+  total     Int
+  
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  
+  createdAt DateTime @default(now())
+}
 model Quiz {
   id        String   @id @default(uuid())
   courseId  String
@@ -133,4 +151,70 @@ model Question {
   question  String
   answer    String
   options   String[]
+}
+
+model Flashcard {
+  id        String   @id @default(uuid())
+  question  String
+  answer    String
+
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+
+  courseId  String?
+  course    Course?  @relation(fields: [courseId], references: [id])
+
+  lessonId  String?
+  lesson    Lesson?  @relation(fields: [lessonId], references: [id])
+
+  createdAt DateTime @default(now())
+}
+
+model PDFFile {
+  id        String   @id @default(uuid())
+  url       String
+  text      String?  // texte extrait 
+
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+
+  createdAt DateTime @default(now())
+}
+
+model Lesson {
+  id        String   @id @default(uuid())
+  title     String
+  text      String
+
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+
+  courseId  String?
+  course    Course?  @relation(fields: [courseId], references: [id])
+
+  flashcards Flashcard[]
+
+  createdAt DateTime @default(now())
+}
+
+model AudioFile {
+  id        String   @id @default(uuid())
+  url       String   // URL du fichier audio (stocké sur Cloudinary, S3, etc.)
+  text      String
+
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+
+  createdAt DateTime @default(now())
+}
+
+model StudyPlan {
+  id        String   @id @default(uuid())
+  title     String
+  content   String   // JSON string (planning structuré)
+
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+
+  createdAt DateTime @default(now())
 }

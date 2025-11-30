@@ -1,5 +1,7 @@
 import express from "express";
-import {prisma} from '../prisma/prisma.service.js';
+import { PrismaClient } from '@prisma/client';
+
+const prisma = new PrismaClient();
 const router = express.Router();
 
 /**
@@ -10,6 +12,7 @@ router.get("/getUser/:id", async (req, res) => {
   try {
     const id = req.params.id;
 
+    
     const user = await prisma.user.findUnique({
       where: { id },
       include: {

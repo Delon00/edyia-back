@@ -1,4 +1,3 @@
-//backend/routes/askRoutes.js
 import express from 'express';
 import { body } from 'express-validator';
 import askController from '../controllers/askController.js';
@@ -10,9 +9,12 @@ router.post('/quiz', [
     body('numberOfQuestions').isInt({ min: 1 }).withMessage('Le nombre de questions doit être un entier positif.'),
 ], askController.quiz);
 
-router.post('/expliq', askController.expliq);
+// AJOUT DES ROUTES
+router.post('/quiz/save', askController.saveQuizResult);
+router.get('/quiz/history/:userId', askController.getQuizHistory);
 
+router.post('/expliq', askController.expliq);
+router.post('/flashcards', askController.flashcards);
 router.post('/summary', askController.summary);
 
 export default router;
-
